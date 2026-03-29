@@ -1,0 +1,45 @@
+# 📜 Chronological Development Log: Step-by-Step
+
+This log explains the project's evolution, the order of development, and the technical reasoning behind every tool selected.
+
+---
+
+### Step 1: Environment & Project Setup (The Foundation) 🛠️
+1. **Tool**: `uv` for package management. 
+   - **Why?**: Much faster than `pip` and keeps dependencies (like `langchain`, `google-generativeai`) separate and clean.
+2. **Tool**: `.env` and `python-dotenv`.
+   - **Why?**: To securely store API keys without exposing them in the code.
+3. **Execution**: Initialized `src/rag_pipeline/config.py` as the first file to ensure environment variables are always loaded correctly before any AI calls.
+
+---
+
+### Step 2: Documents Ingestion & Processing (The Reader) 📄
+1. **Tool**: `PyPDFLoader` in `ingestion.py`.
+   - **Why?**: After testing, we found `PyPDF` to be the most stable PDF reader for Windows-based systems.
+2. **Tool**: `RecursiveCharacterTextSplitter` in `chunking.py`.
+   - **Why?**: It splits text into 1000-character chunks with a 100-character overlap. This ensures that the AI only gets small "bites" of information to prevent hallucinations.
+
+---
+
+### Step 3: Vector Store Strategy (The Memory) 🧠
+1. **Tool**: `FAISS (Facebook AI Similarity Search)` in `vectorstore.py`.
+   - **Why?**: We initially tried ChromaDB, but it has complex dependencies (SQLite versioning) on Windows. We switched to FAISS because it is portable, fast, and light-weight.
+2. **Tool**: `gemini-embedding-2-preview`.
+   - **Why?**: It is the native Google embedding model that maps your text to numbers with extreme precision and for free.
+
+---
+
+### Step 4: The Conversational Engine (The Brain) 🤖
+1. **Tool**: `ChatPromptTemplate` and `MessagesPlaceholder` in `generator.py`.
+   - **Why?**: We transitioned from a "one-turn" query into a **One-to-One Conversation**. `MessagesPlaceholder` is the key tool that allows the AI to "remember" previous questions in the chat session.
+2. **Tool**: `Gemini 2.5 Flash`.
+   - **Why?**: To ensure **"Free Billing"** while maintaining high intelligence for conversational tasks.
+
+---
+
+### Step 5: Interactive Interface (The Control) 🎮
+1. **Tool**: CLI with `--chat` and `--ingest` flags.
+   - **Why?**: This provides a "spoon-feeding" interaction where the user can easily ingest data once and then have a natural conversation using the command terminal.
+
+---
+*By following this order (Environment -> Ingestion -> Indexing -> Generation), we ensure that each module is stable before the next layer is added.*
